@@ -47,4 +47,75 @@
     document.querySelector('[data-countdown-days]').textContent = String(Math.ceil(Math.max(0,wedding-Date.now())/86400000));
   }
   updateCountdown();setInterval(updateCountdown,1000);
+
+  function initScrollReveal() {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    const animations = new Map();
+    let observer;
+    function finish(element) {
+      observer?.unobserve(element);
+      const animation = animations.get(element);
+      animations.delete(element);
+      animation?.cancel();
+      element.dataset.scrollReveal = 'done';
+    }
+    function showEverything() {
+      observer?.disconnect();
+      [...animations.keys()].forEach(finish);
+    }
+    try {
+      const selectors = [
+        '.cover-info h1', '.cover-info > p', '.letter-line', '.letter-family > p',
+        '.sec-title', '.calendar-date', '.calendar-month', '.calendar', '.countdown', '.countdown-note',
+        '.venue-name', '.venue-address', '.navigation-label', '.map-links',
+        '.account-intro', '.account-group', '.share-buttons', '.footer-names', '.footer-date'
+      ];
+      const targets = [...document.querySelectorAll(selectors.join(','))].filter(element => element.getClientRects().length);
+      const delays = new WeakMap();
+      document.querySelectorAll('.letter-copy > p,.letter-family,.cover-info').forEach(group => {
+        const children = [...group.children].filter(element => targets.includes(element));
+        children.forEach((element,index) => delays.set(element,index * 100));
+      });
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          const animation = animations.get(entry.target);
+          if (!animation) return;
+          entry.target.dataset.scrollReveal = 'playing';
+          animation.play();
+        });
+      }, {threshold:0.12,rootMargin:'0px 0px -5% 0px'});
+      targets.forEach(element => {
+        // Already passed content stays readable when opening a direct section link.
+        if (element.getBoundingClientRect().bottom <= 0) {
+          element.dataset.scrollReveal = 'done';
+          return;
+        }
+        const animation = element.animate([
+          {opacity:0,transform:'translateY(24px)'},
+          {opacity:1,transform:'translateY(0)'}
+        ], {duration:900,delay:delays.get(element) || 0,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'});
+        animation.pause();
+        animations.set(element,animation);
+        element.dataset.scrollReveal = 'pending';
+        animation.onfinish = () => finish(element);
+        observer.observe(element);
+      });
+      document.addEventListener('focusin', event => {
+        const element = event.target.closest?.('[data-scroll-reveal]');
+        if (element && animations.has(element)) finish(element);
+      });
+      const onPreferenceChange = event => { if (event.matches) showEverything(); };
+      if (preference.addEventListener) preference.addEventListener('change',onPreferenceChange);
+      else preference.addListener(onPreferenceChange);
+      addEventListener('beforeprint',showEverything);
+      addEventListener('pagehide',showEverything,{once:true});
+    } catch {
+      // Animation is optional: a failure must never leave invitation text hidden.
+      showEverything();
+    }
+  }
+  initScrollReveal();
 })();
