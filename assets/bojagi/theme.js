@@ -47,20 +47,4 @@
     document.querySelector('[data-countdown-days]').textContent = String(Math.ceil(Math.max(0,wedding-Date.now())/86400000));
   }
   updateCountdown();setInterval(updateCountdown,1000);
-  const nav = document.querySelector('.section-nav'), links = [...nav.querySelectorAll('a')];
-  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
-  let queued = false, active = null;
-  function updateNav() {
-    queued = false;
-    nav.classList.toggle('is-visible', document.querySelector('.cover').getBoundingClientRect().bottom < 40);
-    let index = 0;
-    sections.forEach((section,i) => {if (section.getBoundingClientRect().top <= innerHeight*.35) index = i;});
-    if (active !== index) {
-      active = index;
-      links.forEach((link,i) => {if(i===index)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
-      const link = links[index];nav.scrollTo({left:link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    }
-  }
-  addEventListener('scroll', () => {if (!queued) {queued=true;requestAnimationFrame(updateNav);}}, {passive:true});
-  addEventListener('resize', updateNav);updateNav();
 })();
