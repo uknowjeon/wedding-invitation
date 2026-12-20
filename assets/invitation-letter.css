@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo&display=swap');
+.section.invitation-letter { container-type:inline-size; padding:84px 22px 88px; background:var(--paper,var(--card,#fffdfb)); color:var(--ink,#413b3c); text-align:center; }
+.invitation-letter .letter-kicker { margin:0 0 15px; color:var(--accent,#a46e78); font:10px/1.6 'Gowun Dodum',sans-serif; letter-spacing:.26em; }
+.invitation-letter .letter-title { margin:0; font:400 22px/1.5 'Gowun Dodum',sans-serif; letter-spacing:-.016em; }
+.invitation-letter .letter-copy { margin:39px auto 0; font-family:'Nanum Myeongjo',serif; font-size:14px; font-size:clamp(12px,4.45cqw,14px); font-weight:400; line-height:2.2; letter-spacing:.02em; word-break:keep-all; }
+.invitation-letter .letter-copy p { margin:0; }
+.invitation-letter .letter-copy p + p { margin-top:32px; }
+.invitation-letter .letter-line { display:block; }
+.invitation-letter .letter-family { margin-top:42px; font-family:'Nanum Myeongjo',serif; }
+.invitation-letter .letter-rule { display:block; width:28px; height:1px; margin:0 auto 33px; background:var(--accent,#a46e78); opacity:.35; }
+.invitation-letter .letter-family p { display:grid; grid-template-columns:max-content 38px 40px; justify-content:center; align-items:baseline; gap:8px; margin:0; line-height:1.8; }
+.invitation-letter .letter-family p + p { margin-top:15px; }
+.invitation-letter .letter-parents { font-size:14px; font-weight:400; letter-spacing:.02em; }
+.invitation-letter .letter-parents i { display:inline-block; margin:0 3px; font-size:11px; font-style:normal; color:var(--muted,#82777a); }
+.invitation-letter .letter-family small { font-size:11px; color:var(--muted,#82777a); text-align:left; white-space:nowrap; }
+.invitation-letter .letter-family strong { font-size:18px; font-weight:400; letter-spacing:.08em; text-align:left; }
+@container(max-width:320px) { .invitation-letter .letter-copy { letter-spacing:-.015em; } }
+@media(max-width:360px) { .section.invitation-letter { padding:76px 18px 80px; } }
