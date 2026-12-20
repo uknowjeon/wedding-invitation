@@ -9,7 +9,7 @@
   const thumbnails = [...track.querySelectorAll('[data-photo-index]')];
   const pauseButton = gallery.querySelector('[data-gallery-pause]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const photos = thumbnails.map((button,index) => ({ src:`${gallery.dataset.galleryBase}/photo-${String(index+1).padStart(2,'0')}.webp`,alt:`전윤호와 이수정의 웨딩 사진 ${index+1}`,position:button.dataset.photoPosition||'50% 50%' }));
+  const photos = thumbnails.map((button,index) => ({ src:button.querySelector('img').getAttribute('src').replace(/-thumb(?=\.webp(?:[?#]|$))/,''),alt:`전윤호와 이수정의 웨딩 사진 ${index+1}`,position:button.dataset.photoPosition||'50% 50%' }));
   const main = document.querySelector('main');
   const nav = document.querySelector('.section-nav');
   let current = 0, timer, request = 0, inView = false, paused = reducedMotion, gesture = null, ignoreClickUntil = 0, opener = null;
