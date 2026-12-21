@@ -4,12 +4,16 @@
   if (!form) return;
   const nameInput = document.getElementById('bus-name');
   const countInput = document.getElementById('bus-count');
+  const returnYes = document.getElementById('bus-return-yes');
+  const returnNo = document.getElementById('bus-return-no');
+  const returnCountInput = document.getElementById('bus-return-count');
   const submit = document.getElementById('bus-submit');
   const lookup = document.getElementById('bus-lookup');
   const status = document.getElementById('bus-status');
   const result = document.getElementById('bus-result');
   const resultName = result.querySelector('[data-bus-result-name]');
   const resultCount = result.querySelector('[data-bus-result-count]');
+  const resultReturnCount = result.querySelector('[data-bus-result-return-count]');
   // This namespace contains lookup credentials only, never a cached passenger count.
   // Browser-only prototype records are deliberately not read or imported.
   const storageKey = 'yunho-sujeong:bus-survey:remote:v1';
@@ -22,6 +26,9 @@
   const cleanName = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ');
   const validName = value => typeof value === 'string' && value.length > 0 && [...value].length <= 40 && !/[\u0000-\u001f\u007f]/u.test(value);
   const validCount = value => Number.isInteger(value) && value >= 1 && value <= 50;
+  const validReturn = record => record.returnNeeded === null && record.returnCount === null
+    || record.returnNeeded === true && validCount(record.returnCount)
+    || record.returnNeeded === false && record.returnCount === 0;
   let busy = false;
   form.noValidate = true;
 
@@ -37,9 +44,17 @@
     busy = value;
     nameInput.disabled = value;
     countInput.disabled = value;
+    const checking = form.dataset.mode === 'lookup';
+    returnYes.disabled = value || checking;
+    returnNo.disabled = value || checking;
+    returnCountInput.disabled = value || checking || !returnYes.checked;
     submit.disabled = value || !endpoint;
     lookup.disabled = value || !endpoint;
     form.setAttribute('aria-busy', String(value));
+    notifyReturnState();
+  }
+  function notifyReturnState() {
+    form.dispatchEvent(new Event('bus:return-state'));
   }
   function requireName() {
     const name = cleanName(nameInput.value);
@@ -70,8 +85,16 @@
     return {name, id: `r_${values[0]}`, token: `t_${values[1].replaceAll('-', '')}${values[2].replaceAll('-', '')}`};
   }
   function showRecord(record) {
+    countInput.value = String(record.count);
+    returnYes.checked = record.returnNeeded === true;
+    returnNo.checked = record.returnNeeded === false;
+    returnCountInput.value = record.returnNeeded === true ? String(record.returnCount) : '1';
+    [returnYes, returnNo, returnCountInput].forEach(input => input.removeAttribute('aria-invalid'));
+    notifyReturnState();
     resultName.textContent = record.name;
     resultCount.textContent = String(record.count);
+    resultReturnCount.textContent = record.returnNeeded === null ? '미응답'
+      : record.returnNeeded ? `${record.returnCount}명` : '이용 안 함';
     result.hidden = false;
     lookup.setAttribute('aria-expanded', 'true');
     result.focus({preventScroll: true});
@@ -81,12 +104,12 @@
     error.userFacing = true;
     return error;
   }
-  async function request(action, receipt, count) {
+  async function request(action, receipt, counts) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const body = {action, id: receipt.id, token: receipt.token};
-      if (action === 'save') Object.assign(body, {name: receipt.name, count});
+      if (action === 'save') Object.assign(body, {name: receipt.name, ...counts});
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {'Content-Type': 'text/plain;charset=utf-8'},
@@ -108,7 +131,8 @@
           ? message : '요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
       }
       const record = payload.record;
-      if (!record || record.id !== receipt.id || record.name !== receipt.name || !validCount(record.count)) throw userError('신청 응답을 확인하지 못했습니다. 잠시 뒤 다시 조회해 주세요.');
+      if (!record || record.id !== receipt.id || record.name !== receipt.name || !validCount(record.count) || !validReturn(record)) throw userError('신청 응답을 확인하지 못했습니다. 잠시 뒤 다시 조회해 주세요.');
+      if (action === 'save' && (record.count !== counts.count || record.returnNeeded !== counts.returnNeeded || record.returnCount !== counts.returnCount)) throw userError('신청 인원이 올바르게 저장되었는지 확인하지 못했습니다. ‘응답 확인하기’로 다시 확인해 주세요.');
       return record;
     } catch (error) {
       if (error?.userFacing) throw error;
@@ -138,6 +162,24 @@
       return;
     }
     countInput.removeAttribute('aria-invalid');
+    if (returnYes.checked === returnNo.checked) {
+      returnYes.setAttribute('aria-invalid', 'true');
+      returnNo.setAttribute('aria-invalid', 'true');
+      tell('돌아오는 버스 이용 여부를 선택해 주세요.', 'error');
+      returnYes.focus();
+      return;
+    }
+    returnYes.removeAttribute('aria-invalid');
+    returnNo.removeAttribute('aria-invalid');
+    const returnNeeded = returnYes.checked;
+    const returnCount = returnNeeded ? Number(returnCountInput.value) : 0;
+    if (returnNeeded && (!returnCountInput.value.trim() || !validCount(returnCount))) {
+      returnCountInput.setAttribute('aria-invalid', 'true');
+      tell('돌아오는 버스의 본인 포함 총 인원을 1명부터 50명 사이의 정수로 입력해 주세요.', 'error');
+      returnCountInput.focus();
+      return;
+    }
+    returnCountInput.removeAttribute('aria-invalid');
     let receipt;
     try {
       const receipts = readReceipts();
@@ -152,7 +194,7 @@
     setBusy(true);
     tell('신청 내용을 전송하고 있습니다.', 'pending');
     try {
-      await request('save', receipt, count);
+      await request('save', receipt, {count, returnNeeded, returnCount});
       tell('신청 내용이 접수되었습니다. 인원을 바꿔 다시 신청하면 수정할 수 있습니다.');
     } catch (error) {
       tell(error.message, 'error');
@@ -189,9 +231,16 @@
       setBusy(false);
     }
   });
-  [nameInput, countInput].forEach(input => input.addEventListener('input', () => {
+  [nameInput, countInput, returnCountInput].forEach(input => input.addEventListener('input', () => {
     hideResult();
     input.removeAttribute('aria-invalid');
+    if (!busy) tell(endpoint ? '' : pendingMessage, endpoint ? 'success' : 'pending');
+  }));
+  [returnYes, returnNo].forEach(input => input.addEventListener('change', () => {
+    hideResult();
+    [returnYes, returnNo, returnCountInput].forEach(field => field.removeAttribute('aria-invalid'));
+    returnCountInput.disabled = busy || form.dataset.mode === 'lookup' || !returnYes.checked;
+    notifyReturnState();
     if (!busy) tell(endpoint ? '' : pendingMessage, endpoint ? 'success' : 'pending');
   }));
   hideResult();

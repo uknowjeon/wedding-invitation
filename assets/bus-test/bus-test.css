@@ -90,6 +90,18 @@
   font-size:12px;
   font-weight:400;
 }
+.bus-test-field-route { margin:-5px 0 10px; color:#777; font-size:12px; font-weight:400; line-height:1.6; }
+.bus-test-return-fields { min-width:0; margin:24px 0 0; padding:0; border:0; }
+.bus-test-return-fields legend { padding:0; margin:0 0 10px; color:#454545; font-size:14px; font-weight:500; line-height:1.6; }
+.bus-test-return-fields legend > span { color:#777; font-size:12px; font-weight:400; }
+.bus-test-return-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.bus-test-return-options label { display:flex; align-items:center; gap:7px; min-height:48px; padding:10px; border:1px solid #dfd9d8; border-radius:6px; color:#555; font-size:14px; font-weight:400; cursor:pointer; }
+.bus-test-return-options label:has(input:checked) { border-color:#a9716e; background:#fcf8f7; color:#765958; }
+.bus-test-return-options input { flex:0 0 18px; width:18px; height:18px; margin:0; accent-color:#a9716e; cursor:pointer; }
+.bus-test-return-options input:focus-visible { outline:2px solid #ab7777; outline-offset:3px; }
+.bus-test-return-options input[aria-invalid=true] { outline:2px solid #b7605a; outline-offset:2px; }
+.bus-test-return-options label:has(input:disabled) { cursor:default; }
+.bus-test-return-count { margin-top:20px; }
 .bus-test-field input {
   display:block;
   width:100%;
@@ -201,6 +213,13 @@
 .bus-test-result-count { display:flex; align-items:baseline; justify-content:center; gap:5px; margin:10px 0 6px; color:#765958; }
 .bus-test-result-count strong { font-size:32px; font-weight:500; line-height:1.2; font-variant-numeric:tabular-nums; }
 .bus-test-result-count > span { font-size:14px; font-weight:400; }
+.bus-test-result-trips { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 12px; }
+.bus-test-result-trip { min-width:0; }
+.bus-test-result-trip + .bus-test-result-trip { border-left:1px solid #eadcda; }
+.bus-test-result-trip-label { margin:0; color:#765958; font-size:12px; font-weight:500; line-height:1.7; }
+.bus-test-result-trip-label span { display:block; color:#777; font-size:11px; font-weight:400; }
+.bus-test-result-trips .bus-test-result-count { margin:9px 0 0; min-height:29px; }
+.bus-test-result-trips .bus-test-result-count strong { font-size:20px; white-space:nowrap; }
 .bus-test-result-note { margin:0; color:#777; font-size:11px; font-weight:400; }
 .bus-test-result:focus-visible { outline:2px solid #ab7777; outline-offset:3px; }
 .bus-test-dialog {
