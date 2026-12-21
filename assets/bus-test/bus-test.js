@@ -153,7 +153,7 @@
     tell('신청 내용을 전송하고 있습니다.', 'pending');
     try {
       await request('save', receipt, count);
-      tell('신청 내용이 접수되었습니다. ‘응답 확인하기’에서 접수된 인원을 확인해 주세요.');
+      tell('신청 내용이 접수되었습니다. 인원을 바꿔 다시 신청하면 수정할 수 있습니다.');
     } catch (error) {
       tell(error.message, 'error');
     } finally {
@@ -182,7 +182,7 @@
     try {
       const record = await request('lookup', receipt);
       showRecord(record);
-      tell('저장소에 접수된 응답입니다. 입력란의 미저장 인원은 반영되지 않습니다.');
+      tell('접수된 신청 내역을 불러왔습니다.');
     } catch (error) {
       tell(error.message, 'error');
     } finally {
